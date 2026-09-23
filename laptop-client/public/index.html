@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Client lokal untuk mengontrol gateway SMS WilliamSMS.">
+  <title>WilliamSMS Control</title>
+  <link rel="icon" type="image/png" href="/assets/williamsms-logo.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten</a>
+  <header class="app-header">
+    <div class="brand-lockup">
+      <div class="brand-mark">
+        <img src="/assets/williamsms-logo.png" alt="" width="96" height="96">
+      </div>
+      <div class="brand-copy">
+        <p class="product-name">WilliamSMS</p>
+        <p class="product-context">Kontrol SMS lokal</p>
+      </div>
+    </div>
+    <div id="gateway-indicator" class="status-block status-offline" role="status">Memeriksa gateway</div>
+  </header>
+
+  <nav class="primary-nav" aria-label="Bagian aplikasi">
+    <button type="button" class="nav-button is-active" data-panel="status">Status</button>
+    <button type="button" class="nav-button" data-panel="single">Kirim satu</button>
+    <button type="button" class="nav-button" data-panel="campaign">Campaign</button>
+    <button type="button" class="nav-button" data-panel="history">Riwayat</button>
+    <button type="button" class="nav-button" data-panel="settings">Pengaturan</button>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <section id="panel-status" class="panel is-visible" aria-labelledby="status-title">
+      <div class="section-heading">
+        <div>
+          <h1 id="status-title" tabindex="-1">Status gateway</h1>
+          <p>Periksa koneksi HP sebelum mengirim pesan.</p>
+        </div>
+        <button id="refresh-status" type="button" class="secondary-button">Periksa koneksi</button>
+      </div>
+      <div id="status-loading" class="state-message" hidden>Memeriksa koneksi gateway...</div>
+      <div id="status-error" class="state-message state-error" hidden></div>
+      <dl id="status-details" class="status-details" hidden>
+        <div><dt>Gateway</dt><dd id="status-gateway">-</dd></div>
+        <div><dt>Alamat</dt><dd id="status-address">-</dd></div>
+        <div><dt>Antrean</dt><dd id="status-queue">-</dd></div>
+        <div><dt>SIM aktif</dt><dd id="status-sims">-</dd></div>
+        <div><dt>Versi</dt><dd id="status-version">-</dd></div>
+      </dl>
+    </section>
+
+    <section id="panel-single" class="panel" aria-labelledby="single-title" hidden>
+      <div class="section-heading">
+        <div>
+          <h1 id="single-title" tabindex="-1">Kirim satu SMS</h1>
+          <p>Gunakan ini untuk membuktikan jalur laptop, HP, SIM, dan penerima.</p>
+        </div>
+      </div>
+      <form id="single-form" class="form-stack">
+        <label>Nomor penerima
+          <input id="single-phone" name="phone" inputmode="tel" autocomplete="off" placeholder="081234567890" required>
+        </label>
+        <label>Pesan
+          <textarea id="single-message" name="message" rows="5" maxlength="4096" required></textarea>
+        </label>
+        <label>SIM
+          <select id="single-sim" name="simSlot" required>
+            <option value="1">SIM 1</option>
+            <option value="2">SIM 2</option>
+          </select>
+        </label>
+        <button type="submit" class="primary-button">Kirim SMS uji</button>
+      </form>
+      <div id="single-result" class="state-message" aria-live="polite" hidden></div>
+    </section>
+
+    <section id="panel-campaign" class="panel" aria-labelledby="campaign-title" hidden>
+      <div class="section-heading">
+        <div>
+          <h1 id="campaign-title" tabindex="-1">Siapkan campaign</h1>
+          <p>Impor XLSX, susun pesan, lalu periksa setiap hasil sebelum mengirim.</p>
+        </div>
+      </div>
+
+      <form id="campaign-form" class="form-stack">
+        <div class="form-grid">
+          <label>Nama campaign
+            <input id="campaign-name" autocomplete="off" placeholder="Pengingat tagihan September" required>
+          </label>
+          <label>File XLSX
+            <input id="xlsx-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+          </label>
+          <label>Sheet
+            <select id="sheet-select" disabled required>
+              <option value="">Pilih file terlebih dahulu</option>
+            </select>
+          </label>
+          <label>Baris header
+            <select id="header-row" disabled required>
+              <option value="">Pilih sheet terlebih dahulu</option>
+            </select>
+          </label>
+          <label>Kolom nomor
+            <select id="phone-column" disabled required>
+              <option value="">Pilih sheet terlebih dahulu</option>
+            </select>
+          </label>
+          <label>SIM
+            <select id="campaign-sim" required>
+              <option value="1">SIM 1</option>
+              <option value="2">SIM 2</option>
+            </select>
+          </label>
+        </div>
+
+        <div>
+          <span class="field-label">Kolom template</span>
+          <div id="token-buttons" class="token-list" aria-label="Kolom yang dapat disisipkan">
+            <p class="muted-text">Pilih sheet untuk melihat kolom.</p>
+          </div>
+        </div>
+
+        <label>Pesan
+          <textarea id="campaign-template" rows="6" maxlength="4096" placeholder="Halo {Nama}, tagihan Anda..." required></textarea>
+        </label>
+
+        <button id="preview-button" type="button" class="secondary-button" disabled>Periksa preview</button>
+
+        <div id="preview-state" class="state-message" aria-live="polite" hidden></div>
+        <section id="preview-section" class="preview-section" aria-labelledby="preview-title" hidden>
+          <div class="preview-summary">
+            <div>
+              <h2 id="preview-title">Preview pesan</h2>
+              <p id="preview-summary-text"></p>
+            </div>
+          </div>
+          <div class="table-scroll" tabindex="0" aria-label="Preview penerima">
+            <table>
+              <thead><tr><th>Baris</th><th>Nomor</th><th>Pesan</th><th>Segmen</th></tr></thead>
+              <tbody id="preview-rows"></tbody>
+            </table>
+          </div>
+          <div class="pagination" aria-label="Navigasi halaman preview">
+            <button id="preview-previous" type="button" class="campaign-action">Sebelumnya</button>
+            <span id="preview-page-status" aria-live="polite"></span>
+            <button id="preview-next" type="button" class="campaign-action">Berikutnya</button>
+          </div>
+          <div id="duplicate-list" class="state-message" hidden></div>
+        </section>
+
+        <fieldset class="schedule-fieldset">
+          <legend>Waktu pengiriman</legend>
+          <label class="radio-row"><input type="radio" name="send-mode" value="send" checked> Kirim setelah konfirmasi</label>
+          <label class="radio-row"><input type="radio" name="send-mode" value="schedule"> Jadwalkan satu kali</label>
+          <label id="schedule-time-label" hidden>Tanggal dan waktu, <span id="schedule-timezone">Asia/Jakarta</span>
+            <input id="schedule-time" type="datetime-local">
+          </label>
+        </fieldset>
+
+        <button id="submit-campaign" type="submit" class="primary-button" disabled>Simpan dan kirim campaign</button>
+      </form>
+    </section>
+
+    <section id="panel-history" class="panel" aria-labelledby="history-title" hidden>
+      <div class="section-heading">
+        <div>
+          <h1 id="history-title" tabindex="-1">Campaign dan jadwal</h1>
+          <p>Data selesai dihapus otomatis setelah tujuh hari.</p>
+        </div>
+        <button id="refresh-history" type="button" class="secondary-button">Muat ulang</button>
+      </div>
+      <div id="history-loading" class="state-message" hidden>Memuat campaign...</div>
+      <div id="history-empty" class="state-message" hidden>Belum ada campaign. Buat campaign dari file XLSX untuk melihatnya di sini.</div>
+      <div id="history-error" class="state-message state-error" hidden></div>
+      <div id="campaign-list" class="campaign-list"></div>
+    </section>
+
+    <section id="panel-settings" class="panel" aria-labelledby="settings-title" hidden>
+      <div class="section-heading">
+        <div>
+          <h1 id="settings-title" tabindex="-1">Pengaturan koneksi</h1>
+          <p>API key disimpan dengan proteksi akun Windows dan tidak dikirim ke browser lagi.</p>
+        </div>
+      </div>
+      <form id="settings-form" class="form-stack">
+        <label>Alamat gateway Android
+          <input id="gateway-url" type="url" placeholder="http://192.168.1.25:8080" required>
+        </label>
+        <label>API key baru
+          <input id="api-key" type="password" autocomplete="new-password" minlength="20" placeholder="Kosongkan jika tidak berubah">
+        </label>
+        <label>Zona waktu
+          <select id="timezone-id">
+            <option value="Asia/Jakarta">Asia/Jakarta (WIB)</option>
+            <option value="Asia/Makassar">Asia/Makassar (WITA)</option>
+            <option value="Asia/Jayapura">Asia/Jayapura (WIT)</option>
+            <option value="UTC">UTC</option>
+          </select>
+        </label>
+        <button type="submit" class="primary-button">Simpan pengaturan</button>
+      </form>
+      <div id="settings-result" class="state-message" aria-live="polite" hidden></div>
+      <p class="security-note">Gunakan hanya pada Wi-Fi pribadi atau tepercaya. HTTP lokal tidak mengenkripsi nomor, isi pesan, atau API key saat melintasi jaringan.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>WilliamSMS Control berjalan lokal pada laptop ini.</p>
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

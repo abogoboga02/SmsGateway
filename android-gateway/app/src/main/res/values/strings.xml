@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">WilliamSMS</string>
+    <string name="gateway_channel_name">Gateway SMS</string>
+    <string name="gateway_notification_title">WilliamSMS berjalan</string>
+    <string name="gateway_notification_text">Gateway lokal siap menerima request.</string>
+</resources>
+

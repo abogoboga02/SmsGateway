@@ -1,0 +1,10 @@
+**/.gradle/
+**/build/
+**/node_modules/
+**/.idea/
+**/local.properties
+*.iml
+*.log
+work/
+outputs/
+
